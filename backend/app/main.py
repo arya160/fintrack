@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from app.api.routes.auth import router as auth_router
 from app.api.routes.categories import router as categories_router
+from app.api.routes.transactions import router as transactions_router
 
 from app.db.session import engine
 
@@ -22,6 +23,7 @@ Instrumentator().instrument(app).expose(app)
 
 app.include_router(auth_router)
 app.include_router(categories_router)
+app.include_router(transactions_router)
 
 @app.get("/", tags=["General"])
 def root():
