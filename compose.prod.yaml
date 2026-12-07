@@ -1,0 +1,8 @@
+services:
+  backend:
+    build: !reset null
+    image: ghcr.io/arya160/fintrack-backend:${IMAGE_TAG:-latest}
+
+  frontend:
+    build: !reset null
+    image: ghcr.io/arya160/fintrack-frontend:${IMAGE_TAG:-latest}
