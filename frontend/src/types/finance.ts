@@ -90,3 +90,22 @@ export interface BudgetPayload {
   year: number
   amount: string
 }
+
+export interface DailyStatistics {
+  date: string
+  income: string
+  expenses: string
+  balance: string
+}
+
+export interface AnalyticsReport {
+  currency: string
+  date_from: string
+  date_to: string
+  totals: FinancialTotals
+  opening_balance: string
+  closing_balance: string
+  average_daily_expenses: string
+  expense_categories: ExpenseCategory[]
+  daily_statistics: DailyStatistics[]
+}

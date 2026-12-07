@@ -9,10 +9,10 @@ import { AuthProvider } from './context/AuthProvider'
 
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
-import PlaceholderPage from './pages/PlaceholderPage'
 import TransactionsPage from './pages/TransactionsPage'
 import CategoriesPage from './pages/CategoriesPage'
 import BudgetsPage from './pages/BudgetsPage'
+import AnalyticsPage from './pages/AnalyticsPage'
 
 import ProtectedRoute from './components/ProtectedRoute'
 import AppLayout from './layouts/AppLayout'
@@ -75,9 +75,7 @@ function App() {
 
               <Route
                 path="/analytics"
-                element={
-                  <PlaceholderPage title="Analytics" />
-                }
+                element={<AnalyticsPage />}
               />
 
             </Route>

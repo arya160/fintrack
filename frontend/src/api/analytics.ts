@@ -2,6 +2,7 @@ import api from './client'
 
 import type {
   DashboardData,
+  AnalyticsReport,
 } from '../types/finance'
 
 export async function getDashboard(
@@ -12,6 +13,23 @@ export async function getDashboard(
     '/analytics/dashboard',
     {
       params: { month, year },
+    },
+  )
+
+  return response.data
+}
+
+export async function getAnalyticsReport(
+  dateFrom: string,
+  dateTo: string,
+): Promise<AnalyticsReport> {
+  const response = await api.get<AnalyticsReport>(
+    '/analytics/report',
+    {
+      params: {
+        date_from: dateFrom,
+        date_to: dateTo,
+      },
     },
   )
 
