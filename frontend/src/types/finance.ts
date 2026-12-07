@@ -84,3 +84,9 @@ export interface CategoryCreatePayload {
 export interface CategoryUpdatePayload {
   name: string
 }
+
+export interface BudgetPayload {
+  month: number
+  year: number
+  amount: string
+}
