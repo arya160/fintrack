@@ -4,6 +4,17 @@ export function getErrorMessage(
   error: unknown
 ): string {
   if (axios.isAxiosError(error)) {
+    const status = error.response?.status
+
+    if (
+      !error.response ||
+      status === 502 ||
+      status === 503 ||
+      status === 504
+    ) {
+      return 'The server is temporarily unavailable. Please try again.'
+    }
+
     const detail = error.response?.data?.detail
 
     if (typeof detail === 'string') {
@@ -16,8 +27,8 @@ export function getErrorMessage(
         .join('. ')
     }
 
-    if (!error.response) {
-      return 'Unable to connect to the server.'
+    if (status === 500) {
+      return 'An internal server error occurred. Please try again.'
     }
   }
 

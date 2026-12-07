@@ -1,62 +1,249 @@
-import { Wallet, LogOut, CheckCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
-import { useAuth } from '../hooks/useAuth'
+import {
+  Wallet,
+  TrendingUp,
+  TrendingDown,
+  ArrowLeftRight,
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
+  RefreshCw,
+} from 'lucide-react'
+
+import { getDashboard } from '../api/analytics'
+
+import type {
+  DashboardData,
+} from '../types/finance'
+
+import { getErrorMessage } from '../utils/errors'
+
+import {
+  formatMoney,
+  formatMonth,
+} from '../utils/format'
+
+import StatCard from '../components/StatCard'
+import BudgetCard from '../components/BudgetCard'
+import ExpensesChart from '../components/ExpensesChart'
+import RecentTransactions from '../components/RecentTransactions'
 
 export default function DashboardPage() {
-  const { user, logout } = useAuth()
+  const [period, setPeriod] = useState(() => {
+    const now = new Date()
+
+    return {
+      month: now.getMonth() + 1,
+      year: now.getFullYear(),
+    }
+  })
+
+  const [data, setData] =
+    useState<DashboardData | null>(null)
+
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadDashboard() {
+      setLoading(true)
+      setError('')
+
+      try {
+        const result = await getDashboard(
+          period.month,
+          period.year,
+        )
+
+        if (active) {
+          setData(result)
+        }
+      } catch (error) {
+        if (active) {
+          setError(getErrorMessage(error))
+        }
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
+    }
+
+    void loadDashboard()
+
+    return () => {
+      active = false
+    }
+  }, [
+    period.month,
+    period.year,
+    refreshKey,
+  ])
+
+  function changeMonth(direction: number) {
+    setPeriod((current) => {
+      const date = new Date(
+        current.year,
+        current.month - 1 + direction,
+        1,
+      )
+
+      return {
+        month: date.getMonth() + 1,
+        year: date.getFullYear(),
+      }
+    })
+  }
 
   return (
-    <main className="min-h-screen bg-slate-950 p-8">
+    <div className="space-y-6">
 
-      <div className="mx-auto max-w-5xl">
+      <header className="flex flex-wrap items-center justify-between gap-4">
 
-        <header className="mb-10 flex items-center justify-between">
+        <div>
 
-          <div className="flex items-center gap-3">
+          <h1 className="text-3xl font-bold tracking-tight">
+            Dashboard
+          </h1>
 
-            <div className="rounded-xl bg-indigo-600 p-3">
-              <Wallet />
-            </div>
+          <p className="mt-2 text-sm text-slate-400">
+            Overview of your personal finances.
+          </p>
 
-            <h1 className="text-2xl font-bold">
-              FinTrack
-            </h1>
+        </div>
+
+        <div className="flex items-center gap-3">
+
+          <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 p-2">
+
+            <button
+              onClick={() => changeMonth(-1)}
+              aria-label="Previous month"
+              className="rounded-lg p-2 hover:bg-slate-800"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <span className="min-w-32 text-center text-sm font-medium">
+              {formatMonth(
+                period.month,
+                period.year
+              )}
+            </span>
+
+            <button
+              onClick={() => changeMonth(1)}
+              aria-label="Next month"
+              className="rounded-lg p-2 hover:bg-slate-800"
+            >
+              <ChevronRight size={18} />
+            </button>
 
           </div>
 
           <button
-            onClick={logout}
-            className="flex items-center gap-2 rounded-xl border border-slate-700 px-4 py-2 hover:bg-slate-800"
+            onClick={() =>
+              setRefreshKey((value) => value + 1)
+            }
+            aria-label="Refresh dashboard"
+            className="rounded-xl border border-slate-800 bg-slate-900 p-3 hover:bg-slate-800"
           >
-            <LogOut size={18} />
-            Sign out
+            <RefreshCw size={20} />
           </button>
 
-        </header>
+        </div>
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
+      </header>
 
-          <CheckCircle
+      {loading ? (
+
+        <div className="flex h-64 items-center justify-center">
+
+          <LoaderCircle
             size={32}
-            className="mb-4 text-emerald-400"
+            className="animate-spin text-indigo-400"
           />
 
-          <h2 className="mb-2 text-2xl font-bold">
-            Welcome to your dashboard!
-          </h2>
+        </div>
 
-          <p className="text-slate-400">
-            Signed in as {user?.email}
+      ) : error ? (
+
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6"
+        >
+
+          <p className="mb-4 text-rose-300">
+            {error}
           </p>
 
-          <p className="mt-4 text-sm text-emerald-400">
-            Authentication successful
-          </p>
+          <button
+            onClick={() =>
+              setRefreshKey((value) => value + 1)
+            }
+            className="rounded-lg bg-rose-500/20 px-4 py-2 text-sm"
+          >
+            Try again
+          </button>
 
-        </section>
+        </div>
 
-      </div>
+      ) : data ? (
 
-    </main>
+        <>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+            <StatCard
+                title="Total balance"
+                value={formatMoney(data.total.balance)}
+                icon={Wallet}
+            />
+
+            <StatCard
+                title="Monthly income"
+                value={formatMoney(data.monthly.income)}
+                icon={TrendingUp}
+                variant="income"
+            />
+
+            <StatCard
+                title="Monthly expenses"
+                value={formatMoney(data.monthly.expenses)}
+                icon={TrendingDown}
+                variant="expense"
+            />
+
+            <StatCard
+                title="Monthly transactions"
+                value={String(data.monthly.transaction_count)}
+                icon={ArrowLeftRight}
+            />
+
+          </div>
+
+          <div className="grid gap-6 xl:grid-cols-2">
+
+            <ExpensesChart
+              categories={data.expense_categories}
+            />
+
+            <BudgetCard budget={data.budget} />
+
+          </div>
+
+          <RecentTransactions
+            transactions={data.recent_transactions}
+          />
+
+        </>
+
+      ) : null}
+
+    </div>
   )
 }

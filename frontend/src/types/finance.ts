@@ -1,0 +1,58 @@
+export type TransactionType = 'income' | 'expense'
+
+export interface Category {
+  id: number
+  name: string
+  type: TransactionType
+  created_at: string
+}
+
+export interface Transaction {
+  id: number
+  category_id: number
+  type: TransactionType
+  amount: string
+  date: string
+  description: string | null
+  created_at: string
+}
+
+export interface FinancialTotals {
+  income: string
+  expenses: string
+  balance: string
+  transaction_count: number
+}
+
+export type BudgetStatus =
+  | 'not_set'
+  | 'normal'
+  | 'warning'
+  | 'exceeded'
+
+export interface Budget {
+  id: number | null
+  month: number
+  year: number
+  amount: string | null
+  spent: string
+  remaining: string | null
+  percentage: string | null
+  status: BudgetStatus
+}
+
+export interface ExpenseCategory {
+  category_id: number
+  category_name: string
+  amount: string
+  percentage: string
+}
+
+export interface DashboardData {
+  currency: string
+  total: FinancialTotals
+  monthly: FinancialTotals
+  budget: Budget
+  expense_categories: ExpenseCategory[]
+  recent_transactions: Transaction[]
+}
