@@ -75,3 +75,12 @@ export interface TransactionFilters {
   limit?: number
   offset?: number
 }
+
+export interface CategoryCreatePayload {
+  name: string
+  type: TransactionType
+}
+
+export interface CategoryUpdatePayload {
+  name: string
+}
