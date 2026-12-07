@@ -56,3 +56,22 @@ export interface DashboardData {
   expense_categories: ExpenseCategory[]
   recent_transactions: Transaction[]
 }
+
+export interface TransactionPayload {
+  category_id: number
+  type: TransactionType
+  amount: string
+  date: string
+  description: string | null
+}
+
+export interface TransactionFilters {
+  type?: TransactionType
+  category_id?: number
+  date_from?: string
+  date_to?: string
+  sort_by?: 'date' | 'amount'
+  order?: 'asc' | 'desc'
+  limit?: number
+  offset?: number
+}
