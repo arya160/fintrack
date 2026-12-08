@@ -1,0 +1,19 @@
+imagePullSecret: ghcr-secret
+
+backend:
+  image: ghcr.io/arya160/fintrack-backend:latest
+  replicas: 1
+  port: 8000
+
+frontend:
+  image: ghcr.io/arya160/fintrack-frontend:latest
+  replicas: 2
+  port: 80
+
+postgres:
+  image: postgres:17-alpine
+  database: fintrack
+  username: fintrack
+  storage: 2Gi
+
+existingSecret: fintrack-secrets
